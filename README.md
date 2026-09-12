@@ -1,43 +1,32 @@
-# Decoding a Secret Message
+# Decoding a secret message
 
-  Initial test is set up with example grid:
+`grid_printer.py` reads an HTML table of x coordinates, characters, and y coordinates, then prints the character grid. It prints the highest y coordinate first and fills missing positions with spaces.
 
-<pre>
- F
-  
- 0	█	0
- 0	█	1
- 0	█	2
- 1	▀	1
- 1	▀	2
- 2	▀	1
- 2	▀	2
- 3	▀	2
+## Offline demo
 
- Using this layout, we could also read in another letter like H
+```sh
+python -m pip install requests beautifulsoup4
+python docs/demo.py
+```
 
- H
-  
- 0	█	0
- 0	█	1
- 0	█	2
- 1	▀	2
- 2	▀	2
- 3	▀	2
- 1	▀	1
- 2	▀	1
+The demo passes a local [HTML table](docs/example-grid.html) through the real parser and checks the output against [expected-output.txt](docs/expected-output.txt). It does not fetch a Google Doc.
 
- The secret message is 
- ████████░     ████████░   ██████████░    ███████░  ██░           ███░ ███░    ███░ ██░     ██░
- ██░     ██░ ███░     ███░ ██░          ███░    ██░ ███░   ███░   ██░    ██░  ██░   ██░     ██░
- ██░     ██░ ██░       ██░ ██░         ███░          ██░  █████░ ███░     ██░██░    ██░     ██░
- ████████░   ██░       ██░ ████████░   ██░           ███░ ██░██░ ██░       ███░     ██████████░
- ██░     ██░ ██░       ██░ ██░         ███░           ██░██░ ██░██░       ██░██░    ██░     ██░
- ██░     ██░ ███░     ███░ ██░          ███░    ██░   ████░   ████░      ██░  ██░   ██░     ██░
- ████████░     ████████░   ██████████░    ███████░     ██░     ██░     ███░    ███░ ██░     ██░
+```text
+█▀▀▀
+█▀▀
+█
+```
 
- You can check the code and make sure that everything functions correctly after installing the dependencies as shown.
- Running the command:
+The saved text file preserves the trailing spaces used to make each row four characters wide.
 
- python3 grid_printer.py
+## Read a published document
 
+```python
+from grid_printer import print_character_grid
+
+print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
+```
+
+The first table needs a header row followed by three cells per data row, in the order x, character, y. Use non-negative integer coordinates.
+
+Running `python grid_printer.py` fetches the published example URL already in the script. [output.txt](output.txt) preserves an earlier decoded message. The offline fixture is the small repeatable example for checking the parser.
