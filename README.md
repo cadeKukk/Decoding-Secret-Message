@@ -5,6 +5,8 @@
 ## Offline demo
 
 ```sh
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install requests beautifulsoup4
 python docs/demo.py
 ```
@@ -29,4 +31,4 @@ print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
 
 The first table needs a header row followed by three cells per data row, in the order x, character, y. Use non-negative integer coordinates.
 
-Running `python grid_printer.py` fetches the published example URL already in the script. [output.txt](output.txt) preserves an earlier decoded message. The offline fixture is the small repeatable example for checking the parser.
+Running `python grid_printer.py` fetches the example URL already in the script. That document is no longer public (Google returns 401 as of November 2026), so the script now prints `No table found in the document.` Pass your own published URL instead, or use the offline fixture to check the parser.
