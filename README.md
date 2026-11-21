@@ -2,6 +2,10 @@
 
 `grid_printer.py` reads an HTML table of x coordinates, characters, and y coordinates, then prints the character grid. It prints the highest y coordinate first and fills missing positions with spaces.
 
+![Diagram in three steps: a table of x, character and y rows; the same characters placed on a 4 by 3 grid with y = 0 at the bottom; and the printed output, a block letter F](docs/how-it-works.png)
+
+*A diagram, not a screenshot: drawn from [docs/example-grid.html](docs/example-grid.html) and [docs/expected-output.txt](docs/expected-output.txt), the fixture and the output the demo checks.*
+
 ## Offline demo
 
 ```sh
@@ -32,3 +36,35 @@ print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
 The first table needs a header row followed by three cells per data row, in the order x, character, y. Use non-negative integer coordinates.
 
 Running `python grid_printer.py` fetches the example URL already in the script. That document is no longer public (Google returns 401 as of November 2026), so the script now prints `No table found in the document.` Pass your own published URL instead, or use the offline fixture to check the parser.
+
+## How it reads the table
+
+Taken from `grid_printer.py`:
+
+- Only the first `<table>` on the page is read, and its first row is skipped as the header.
+- A row is skipped if it doesn't have exactly three cells, or if its x or y cell isn't an integer.
+- The grid runs from 0 to the largest x and from 0 to the largest y. Positions with no row stay as spaces.
+- If two rows name the same position, the later row wins.
+- Problems are reported on stderr (`No table found in the document.`, `Table has insufficient rows.`, `No valid character positions found in the document.`), and nothing is printed to stdout.
+
+## Known issue: block characters from servers that send no charset
+
+The script parses `response.text`. When a server's `Content-Type` header has no charset, requests decodes the page as ISO-8859-1, so characters such as `█` and `▀` come out wrong. Serving the fixture with `python -m http.server` (which sends `Content-type: text/html`) and pointing the script at it shows this in a terminal instead of the F (each `â` is followed by two invisible control characters):
+
+```text
+ââââ
+âââ 
+â   
+```
+
+The offline demo isn't affected, because it hands the parser text that is already decoded.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `grid_printer.py` | The script: `print_character_grid(url)` |
+| `docs/demo.py` | Runs the script on the local fixture with the network call patched out, and checks the output |
+| `docs/example-grid.html` | The fixture: eight rows that draw a letter F |
+| `docs/expected-output.txt` | The exact output for the fixture, trailing spaces included |
+| `docs/how-it-works.png` | The diagram above |
