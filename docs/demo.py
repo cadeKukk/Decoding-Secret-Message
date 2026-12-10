@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from grid_printer import print_character_grid
 
-fixture = Path(__file__).with_name("example-grid.html").read_text()
+fixture = Path(__file__).with_name("example-grid.html").read_bytes()
 output = io.StringIO()
-with patch("grid_printer.requests.get", return_value=SimpleNamespace(text=fixture)):
+with patch("grid_printer.requests.get", return_value=SimpleNamespace(content=fixture, raise_for_status=lambda: None)):
     with contextlib.redirect_stdout(output):
         print_character_grid("https://example.invalid/demo")
 expected = Path(__file__).with_name("expected-output.txt").read_text()

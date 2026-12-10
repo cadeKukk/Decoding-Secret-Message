@@ -35,31 +35,27 @@ print_character_grid("https://docs.google.com/document/d/e/YOUR_DOCUMENT/pub")
 
 The first table needs a header row followed by three cells per data row, in the order x, character, y. Use non-negative integer coordinates.
 
-Running `python grid_printer.py` fetches the example URL already in the script. That document is no longer public (Google returns 401 as of November 2026), so the script now prints `No table found in the document.` Pass your own published URL instead, or use the offline fixture to check the parser.
+Running `python grid_printer.py` fetches the example URL already in the script. That document is no longer public (Google returns 401 as of November 2026), so the script prints `Error: 401 Client Error: Unauthorized for url: ...` on stderr. Pass your own published URL instead, or use the offline fixture to check the parser.
 
 ## How it reads the table
 
 Taken from `grid_printer.py`:
 
 - Only the first `<table>` on the page is read, and its first row is skipped as the header.
-- A row is skipped if it doesn't have exactly three cells, or if its x or y cell isn't an integer.
+- A row is skipped if it doesn't have exactly three cells, if its x or y cell isn't an integer, or if either coordinate is negative.
 - The grid runs from 0 to the largest x and from 0 to the largest y. Positions with no row stay as spaces.
 - If two rows name the same position, the later row wins.
-- The character cell is stripped of surrounding whitespace, `&nbsp;` included. A cell that holds only a space therefore becomes empty, and its row prints one column short: everything to the right of it moves left by one. A cell with more than one character widens its row the same way.
-- Coordinates aren't checked for sign. A negative x or y counts back from the end of the row or column (Python list indexing), so x = -1 overwrites the rightmost position. A negative value that reaches past the start of the grid (x = -2 when the largest x is 0) stops the script with `Error: list assignment index out of range` on stderr.
-- Problems are reported on stderr (`No table found in the document.`, `Table has insufficient rows.`, `No valid character positions found in the document.`), and nothing is printed to stdout.
+- The character cell is stripped of surrounding whitespace, `&nbsp;` included. A cell left empty by that prints as a space. A cell with more than one character widens its row: everything to the right of it moves along.
+- The page is parsed from its raw bytes, so BeautifulSoup uses the charset the page declares (or detects one) even when the server's `Content-Type` header names none.
+- Problems are reported on stderr (an HTTP error such as `Error: 404 Client Error: ...`, `No table found in the document.`, `Table has insufficient rows.`, `No valid character positions found in the document.`), and nothing is printed to stdout. The request times out after 30 seconds.
 
-## Known issue: block characters from servers that send no charset
+## Tests
 
-The script parses `response.text`. When a server's `Content-Type` header has no charset, requests decodes the page as ISO-8859-1, so characters such as `█` and `▀` come out wrong. Serving the fixture with `python -m http.server` (which sends `Content-type: text/html`) and pointing the script at it shows this in a terminal instead of the F (each `â` is followed by two invisible control characters):
-
-```text
-ââââ
-âââ 
-â   
+```sh
+python -m unittest discover tests
 ```
 
-The offline demo isn't affected, because it hands the parser text that is already decoded.
+The tests serve pages from a local `http.server` (which sends `Content-type: text/html` with no charset) and check the printed grid: the fixture's F, blank character cells, negative coordinates, row order and an HTTP 404.
 
 ## Files
 
@@ -70,3 +66,4 @@ The offline demo isn't affected, because it hands the parser text that is alread
 | `docs/example-grid.html` | The fixture: eight rows that draw a letter F |
 | `docs/expected-output.txt` | The exact output for the fixture, trailing spaces included |
 | `docs/how-it-works.png` | The diagram above |
+| `tests/test_grid_printer.py` | Tests against a local HTTP server, standard library `unittest` only |
