@@ -45,6 +45,8 @@ Taken from `grid_printer.py`:
 - A row is skipped if it doesn't have exactly three cells, or if its x or y cell isn't an integer.
 - The grid runs from 0 to the largest x and from 0 to the largest y. Positions with no row stay as spaces.
 - If two rows name the same position, the later row wins.
+- The character cell is stripped of surrounding whitespace, `&nbsp;` included. A cell that holds only a space therefore becomes empty, and its row prints one column short: everything to the right of it moves left by one. A cell with more than one character widens its row the same way.
+- Coordinates aren't checked for sign. A negative x or y counts back from the end of the row or column (Python list indexing), so x = -1 overwrites the rightmost position. A negative value that reaches past the start of the grid (x = -2 when the largest x is 0) stops the script with `Error: list assignment index out of range` on stderr.
 - Problems are reported on stderr (`No table found in the document.`, `Table has insufficient rows.`, `No valid character positions found in the document.`), and nothing is printed to stdout.
 
 ## Known issue: block characters from servers that send no charset
