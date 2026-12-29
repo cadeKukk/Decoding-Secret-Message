@@ -6,8 +6,11 @@ def print_character_grid(doc_url: str) -> None:
 
     try:
         # Fetch and parse the document
-        response = requests.get(doc_url)
-        soup = BeautifulSoup(response.text, 'html.parser')
+        response = requests.get(doc_url, timeout=30)
+        response.raise_for_status()
+        # Parse the raw bytes so BeautifulSoup reads the page's own charset;
+        # response.text falls back to ISO-8859-1 when the server sends none.
+        soup = BeautifulSoup(response.content, 'html.parser')
         
         # Find the table
         table = soup.find('table')
@@ -33,8 +36,11 @@ def print_character_grid(doc_url: str) -> None:
                 
             try:
                 x = int(cells[0].get_text().strip())
-                char = cells[1].get_text().strip()  # Get the actual character
+                # A cell holding only whitespace stands for a space
+                char = cells[1].get_text().strip() or ' '
                 y = int(cells[2].get_text().strip())
+                if x < 0 or y < 0:
+                    continue
                 points.append((x, y, char))
                 max_x = max(max_x, x)
                 max_y = max(max_y, y)
