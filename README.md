@@ -25,6 +25,58 @@ The demo passes a local [HTML table](docs/example-grid.html) through the real pa
 
 The saved text file preserves the trailing spaces used to make each row four characters wide.
 
+## Make your own message
+
+The example document the script was written for is gone, so here is a way to try the whole round trip on your own machine. With the virtual environment from the demo still active, save this in the repository folder as `make_table.py`. It uses only the standard library:
+
+```python
+import html
+import random
+
+ART = r"""
+#   # ###
+#   #  #
+#####  #
+#   #  #
+#   # ###
+"""
+
+lines = ART.strip("\n").split("\n")
+rows = [
+    f"<tr><td>{x}</td><td>{html.escape(char)}</td><td>{y}</td></tr>"
+    for y, line in enumerate(reversed(lines))
+    for x, char in enumerate(line)
+    if char != " "
+]
+random.shuffle(rows)
+
+with open("message.html", "w", encoding="utf-8") as f:
+    f.write('<meta charset="utf-8"><table><tr><th>x</th><th>Character</th><th>y</th></tr>')
+    f.write("".join(rows) + "</table>")
+```
+
+Then write the table, serve the folder and decode it:
+
+```sh
+python make_table.py
+python -m http.server 8000 --bind 127.0.0.1 &
+sleep 1
+python -c 'from grid_printer import print_character_grid; print_character_grid("http://127.0.0.1:8000/message.html")'
+kill $!
+```
+
+The rows are in random order in `message.html`, and the script puts them back:
+
+```text
+#   # ###
+#   #  #
+#####  #
+#   #  #
+#   # ###
+```
+
+The server also logs the request in the same terminal. Change `ART` to draw something else. Spaces are left out of the table, because the script fills any missing position with one.
+
 ## Read a published document
 
 ```python
